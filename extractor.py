@@ -1,6 +1,10 @@
 import pandas as pd
-import mysql.connector
-from mysql.connector import Error
+import MySQLdb as mysql
+from dotenv import load_dotenv
+import os
+
+# Cargar variables de entorno
+load_dotenv()
 
 # Leer todos los archivos CSV de la carpeta archive
 appearances = pd.read_csv('archive/appearances.csv')
@@ -17,14 +21,14 @@ transfers = pd.read_csv('archive/transfers.csv')
 # Función para conectar a MySQL
 def conectar_mysql():
     try:
-        conexion = mysql.connector.connect(
-            host='localhost',
-            user='root',
-            password='root',
-            database='datawerehouse'
+        conexion = mysql.connect(
+            host=os.getenv('DB_HOST'),
+            user=os.getenv('DB_USER'),
+            password=os.getenv('DB_PASSWORD'),
+            database=os.getenv('DB_NAME')
         )
         return conexion
-    except Error as e:
+    except mysql.Error as e:
         print(f"Error al conectar: {e}")
         return None
 
