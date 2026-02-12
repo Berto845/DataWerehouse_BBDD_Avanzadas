@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 
 archive.zip
+*.csv
 
 # C extensions
 *.so
