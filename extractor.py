@@ -51,8 +51,8 @@ dim_clubes = dim_clubes.drop(columns=['club_code', 'domestic_competition_id', 't
                                      'net_transfer_record', 'coach_name', 'last_season', 'filename', 'url'])
 print(dim_clubes.columns)  # Ver las columnas disponibles después de la limpieza
 
-# DIM JUGADORES (Hacemos un JOIN con sus valoraciones para enriquecer la dimensión)
-# Tomamos la valoración más reciente o un promedio, asumiendo que df_valuations tiene 'player_id' y 'market_value'
+# DIM JUGADORES 
+# Tomamos la valoración más reciente para cada jugador
 ultimas_valoraciones = player_valuations.sort_values('date').drop_duplicates(subset=['player_id'], keep='last')
 dim_jugadores = pd.merge(players, ultimas_valoraciones[['player_id', 'market_value_in_eur']], on='player_id', how='left')
 
@@ -64,14 +64,12 @@ print(dim_jugadores.columns)  # Ver las columnas disponibles después de la limp
 
 # DIM JUEGOS
 dim_juegos = games.copy()
-# Nos aseguramos de que la fecha sea formato datetime
 dim_juegos['date'] = pd.to_datetime(dim_juegos['date']) 
 dim_juegos = dim_juegos.drop(columns=['competition_type', 'away_club_name', 'home_club_name', 'away_club_formation', 'home_club_formation', 'url', 'referee', 'stadium', 'away_club_manager_name'
                                       , 'home_club_manager_name'])
 print(dim_juegos.columns)  # Ver las columnas disponibles después de la limpieza
 
 # DIM TIEMPO (Extraída de las fechas de los juegos)
-# Asumiendo que df_games tiene una columna 'date'
 fechas_unicas = pd.to_datetime(dim_juegos['date']).dropna().drop_duplicates().reset_index(drop=True)
 dim_tiempo = pd.DataFrame({
     'fecha_id': fechas_unicas.dt.strftime('%Y%m%d').astype(int), # Clave numérica YYYYMMDD
@@ -86,17 +84,15 @@ print(dim_tiempo.columns)  # Ver las columnas disponibles después de la limpiez
 # 2. CREACIÓN DE LA TABLA DE HECHOS
 # ---------------------------------------------------------
 
-# Comenzamos con las apariciones
 fact_apariciones = appearances.copy()
 fact_apariciones = fact_apariciones.rename(columns={'player_club_id': 'club_id', 'date': 'fecha_id'})
 print(fact_apariciones.columns)  # Ver las columnas disponibles antes de la limpieza
 
-# Limpiamos y dejamos solo las IDs y las métricas (ej. goles, minutos)
-# Supongamos que estas son las columnas finales:
+# Dejamos solo las IDs y las métricas necesarias para la tabla de hechos
 columnas_fact = ['appearance_id', 'player_id', 'game_id', 'club_id', 'competition_id', 'fecha_id', 
                  'minutes_played', 'goals', 'assists', 'yellow_cards', 'red_cards']
 
-# Filtramos el dataframe final
+# Filtramos la tabla de hechos para quedarnos solo con las columnas necesarias
 fact_apariciones = fact_apariciones[columnas_fact]
 
 # ---------------------------------------------------------
