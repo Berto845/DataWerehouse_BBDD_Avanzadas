@@ -98,7 +98,7 @@ fact_apariciones = fact_apariciones[columnas_fact]
 # ---------------------------------------------------------
 # 3. CARGA A MYSQL
 # ---------------------------------------------------------
-print("Cargando dimensiones a MySQL...")
+print("Cargando dimensiones a MySQL...") 
 dim_competiciones.to_sql('dim_competiciones', engine, if_exists='replace', index=False, chunksize=10000)
 dim_clubes.to_sql('dim_clubes', engine, if_exists='replace', index=False, chunksize=10000)
 dim_jugadores.to_sql('dim_jugadores', engine, if_exists='replace', index=False, chunksize=10000)
