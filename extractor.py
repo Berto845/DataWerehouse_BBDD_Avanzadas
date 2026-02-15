@@ -72,7 +72,7 @@ print(dim_juegos.columns)  # Ver las columnas disponibles después de la limpiez
 # DIM TIEMPO (Extraída de las fechas de los juegos)
 fechas_unicas = pd.to_datetime(dim_juegos['date']).dropna().drop_duplicates().reset_index(drop=True)
 dim_tiempo = pd.DataFrame({
-    'fecha_id': fechas_unicas.dt.strftime('%Y%m%d').astype(int), # Clave numérica YYYYMMDD
+    'fecha_id': fechas_unicas.dt.date,
     'fecha': fechas_unicas,
     'anio': fechas_unicas.dt.year,
     'mes': fechas_unicas.dt.month,
